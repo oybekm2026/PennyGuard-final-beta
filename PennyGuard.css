@@ -4774,6 +4774,8 @@ body[data-theme][data-palette] .app-header .header-actions .theme-toggle:focus-v
 /* Mobil header: ixcham, tartibli va sahifa mazmunini berkitmaydi. */
 @media (max-width: 640px) {
   .app-header {
+    position: relative;
+    top: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 11px;
