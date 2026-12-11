@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PennyGuard Final Beta — track daily expenses, plan monthly budgets, and review spending reports.">
+  <meta name="theme-color" content="#123c32">
+  <title>PennyGuard Final Beta</title>
+  <link rel="stylesheet" href="PennyGuard.css">
+  <script src="PennyGuard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-heading">
+        <a class="brand-link" href="#page-dashboard" data-page-link="dashboard" aria-label="PennyGuard — bosh sahifa" data-i18n-aria="brandHomeLabel">
+          <span class="brand-mark" aria-hidden="true">PG</span>
+          <span class="brand-name">PennyGuard</span>
+        </a>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Menyuni ochish" data-i18n-aria="menuOpenLabel" title="Menyuni ochish" data-i18n-title="menuOpenLabel">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <nav id="primary-nav" aria-label="Asosiy menyu" data-i18n-aria="mainNavLabel">
+        <a href="#page-dashboard" data-page-link="dashboard" data-i18n="navDashboard">Bosh sahifa</a>
+        <a href="#page-expenses" data-page-link="expenses" data-i18n="navExpenses">Xarajatlar</a>
+        <a href="#page-budget" data-page-link="budget" data-i18n="navBudget">Byudjet</a>
+        <a href="#page-reports" data-page-link="reports" data-i18n="navReports">Hisobotlar</a>
+        <a href="#page-currencies" data-page-link="currencies" data-i18n="navCurrencies">Valyuta kurslari</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a href="#page-notes" data-page-link="notes" data-i18n="navNotes">Rejalar va qaydlar</a>
+        <a href="#page-debts" data-page-link="debts" data-i18n="navDebts">Qarzlar</a>
+        <a href="#page-trash" data-page-link="trash" data-i18n="navTrash">O‘chirilganlar</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a href="#page-about" data-page-link="about" data-i18n="navAbout">Biz haqimizda</a>
+        <a href="#page-profile" data-page-link="profile" data-i18n="navProfile">Profil va sozlamalar</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+       <header class="app-header">
+        <div class="header-copy">
+          <span class="header-eyebrow">PENNYGUARD · V3 BETA</span>
+          <h1 data-i18n="dashboardHeading">Moliyaviy holatingiz</h1>
+          <p data-i18n="tagline">Kundalik xarajatlaringizni tushunarli boshqaring.</p>
+        </div>
+        <div class="header-actions">
+          <a id="header-avatar-button" class="header-avatar-button" href="#page-profile" data-page-link="profile" aria-label="Profil va sozlamalarni ochish" data-i18n-aria="avatarButtonLabel" title="Profil va sozlamalarni ochish">
+            <img class="profile-avatar-image" alt="" hidden>
+            <span class="profile-avatar-initials" aria-hidden="true">PG</span>
+          </a>
+          <div class="language-control">
+            <span data-i18n="languageLabel">Til</span>
+            <div class="language-switcher" role="group" aria-label="Til" data-i18n-aria="languageLabel">
+              <button type="button" class="language-option active" data-language="uz" aria-pressed="true">UZ</button>
+              <button type="button" class="language-option" data-language="ru" aria-pressed="false">RU</button>
+              <button type="button" class="language-option" data-language="en" aria-pressed="false">EN</button>
+            </div>
+          </div>
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Tungi rejimga o‘tish"
+            aria-pressed="false"
+          ><span aria-hidden="true">☾</span> <span class="theme-toggle-label">Tungi rejim</span></button>
+          <p class="privacy-note"><span aria-hidden="true">●</span> <span data-i18n="privacyNote">Ma’lumotlar shu brauzerda saqlanadi</span></p>
+        </div>
+       </header>
+
+       <section class="currency-strip" aria-label="Valyuta kurslari" data-i18n-aria="currencyStripLabel">
+        <div class="currency-strip-heading">
+          <span data-i18n="officialRatesLabel">Rasmiy kurslar</span>
+          <span id="currency-strip-date" class="currency-strip-date" role="status" aria-live="polite" data-i18n="rateLoading">Kurslar yuklanmoqda…</span>
+        </div>
+        <div class="currency-strip-rates" aria-live="polite">
+          <span><b>USD</b><strong id="strip-rate-usd">—</strong></span>
+          <span><b>EUR</b><strong id="strip-rate-eur">—</strong></span>
+          <span><b>RUB</b><strong id="strip-rate-rub">—</strong></span>
+          <a href="#page-currencies" data-i18n="viewAllRates">Barchasini ko‘rish</a>
+        </div>
+       </section>
+
+       <section id="page-dashboard" class="app-page" data-page-view="dashboard">
+        <p id="expenses-storage-warning" class="data-recovery-warning" role="alert" data-i18n="expensesStorageCorrupt" hidden>Oldin saqlangan xarajatlar o‘qilmadi. Sayt davom etadi; buzilgan nusxa saqlandi. Yangi o‘zgarish kiritishdan oldin JSON zaxira nusxasini yuklab oling.</p>
+        <section id="welcome-card" class="welcome-card" aria-live="polite" hidden>
+          <div class="welcome-orbit" aria-hidden="true"><span></span></div>
+          <div><span class="welcome-eyebrow" data-i18n="welcomeEyebrow">BUGUNGI QADAM</span><h2 id="welcome-title"></h2><p id="welcome-message"></p></div>
+        </section>
+        <div class="dashboard-tools">
+          <div>
+            <span class="section-kicker" data-i18n="dashboardSectionEyebrow">BUGUNGI HOLAT</span>
+            <p data-i18n="dashboardSectionDescription">Xarajatlaringiz va rejalaringizni bir joyda kuzating.</p>
+          </div>
+          <a class="dashboard-primary-link" href="#page-expenses" data-i18n="quickAddExpense">+ Xarajat kiritish</a>
+        </div>
+        <section id="dashboard-summary" class="summary-grid" aria-label="Xarajatlar ko‘rsatkichlari" data-i18n-aria="summaryLabel">
+        <article class="summary-card summary-card-primary">
+          <span data-i18n="totalLabel">Jami xarajat</span>
+          <strong id="total-amount">0 so‘m</strong>
+        </article>
+        <article class="summary-card">
+          <span data-i18n="todayLabel">Bugungi xarajat</span>
+          <strong id="today-total">0 so‘m</strong>
+        </article>
+        <article class="summary-card">
+          <span data-i18n="periodTotalLabel">Tanlangan davr jami</span>
+          <strong id="report-total">0 so‘m</strong>
+        </article>
+        <article class="summary-card">
+          <span data-i18n="averageLabel">O‘rtacha kunlik</span>
+          <strong id="average-daily">0 so‘m</strong>
+        </article>
+        </section>
+        <section class="weekly-summary" aria-labelledby="weekly-summary-title">
+          <div class="weekly-summary-heading">
+            <h3 id="weekly-summary-title" data-i18n="weeklySummaryTitle">Oxirgi 7 kun</h3>
+            <p data-i18n="weeklySummaryDescription">Haftalik sarfingizni bir qarashda ko‘ring.</p>
+          </div>
+          <div class="weekly-summary-grid">
+            <article><span data-i18n="weeklyTotalLabel">7 kunlik jami</span><strong id="weekly-total">0 so‘m</strong></article>
+            <article><span data-i18n="weeklyAverageLabel">Kunlik o‘rtacha</span><strong id="weekly-average">0 so‘m</strong></article>
+            <article><span data-i18n="weeklyTopCategoryLabel">Ko‘p sarflangan kategoriya</span><strong id="weekly-top-category">—</strong></article>
+          </div>
+        </section>
+        <section id="recurring-due-banner" class="recurring-due-banner" aria-live="polite" hidden>
+          <span class="recurring-due-mark" aria-hidden="true">!</span>
+          <div><strong data-i18n="recurringDashboardTitle">To‘lov eslatmalari</strong><p id="recurring-due-message"></p></div>
+          <a href="#page-expenses" data-page-link="expenses" data-i18n="recurringDashboardAction">Eslatmalarni ko‘rish</a>
+        </section>
+       </section>
+
+       <section id="page-about" class="app-page about-page" data-page-view="about" hidden>
+        <div class="about-hero">
+          <div class="about-hero-copy">
+            <span class="about-kicker"><span class="about-live-dot" aria-hidden="true"></span><span data-i18n="aboutEyebrow">PENNYGUARD · SHAXSIY MOLIYA TIZIMI</span></span>
+            <h2 data-i18n="aboutHeroTitle">Pulning har biri bir maqsadga.</h2>
+            <p data-i18n="aboutHeroText">Mayda xarajatlar ham qayerga ketayotganini bilsang, tanlov o‘zingda. PennyGuard kundalik sarfni ko‘rinarli, rejalashni esa yengil qiladi.</p>
+            <a class="about-hero-link" href="#page-budget"><span data-i18n="aboutHeroAction">Rejangni ko‘r</span><span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="about-core-scene" aria-hidden="true">
+            <div class="core-orbit core-orbit-one"></div>
+            <div class="core-orbit core-orbit-two"></div>
+            <div class="core-orbit core-orbit-three"></div>
+            <div class="core-spark core-spark-one"></div>
+            <div class="core-spark core-spark-two"></div>
+            <div class="core-spark core-spark-three"></div>
+            <div class="core-center"><span>PG</span><i></i></div>
+            <span class="core-caption">PENNYGUARD <b>·</b> CORE ACTIVE</span>
+          </div>
+          <div class="about-hero-index" aria-hidden="true">01 <span>—</span> YOUR MONEY, YOUR MISSION</div>
+        </div>
+
+        <div class="about-story-grid">
+          <section class="about-story-card">
+            <span class="about-section-index">01 / <span data-i18n="aboutStoryEyebrow">G‘OYA</span></span>
+            <h3 data-i18n="aboutStoryTitle">Nazorat aybdor qilish uchun emas.</h3>
+            <p data-i18n="aboutStoryText">Pul qayerga ketayotganini ko‘rish — o‘zingni cheklash degani emas. Bu keyingi qarorni ongli tanlash uchun kerak. PennyGuard xarajatlarni qayd etadi, byudjetni hisoblaydi va umumiy manzarani ko‘rsatadi.</p>
+          </section>
+          <div class="about-principles">
+            <article class="about-principle-card">
+              <span class="about-principle-number">A</span>
+              <h3 data-i18n="aboutPrincipleOneTitle">Aniqlik</h3>
+              <p data-i18n="aboutPrincipleOneText">Xarajat, kategoriya va davr — hammasi bir qarashda.</p>
+            </article>
+            <article class="about-principle-card">
+              <span class="about-principle-number">B</span>
+              <h3 data-i18n="aboutPrincipleTwoTitle">O‘zing boshqar</h3>
+              <p data-i18n="aboutPrincipleTwoText">Oylik reja va kategoriya limitlarini o‘zing belgilaysan.</p>
+            </article>
+            <article class="about-principle-card">
+              <span class="about-principle-number">C</span>
+              <h3 data-i18n="aboutPrincipleThreeTitle">Avval maxfiylik</h3>
+              <p data-i18n="aboutPrincipleThreeText">Hozirgi beta’da ma’lumotlar shu brauzerda qoladi.</p>
+            </article>
+          </div>
+        </div>
+
+        <section class="about-credit-card">
+          <div class="about-credit-heading">
+            <span class="about-section-index">02 / <span data-i18n="aboutCreditsEyebrow">YARATUVCHI HAQIDA</span></span>
+            <h3 data-i18n="aboutCreditsTitle">Bu g‘oya qanday PennyGuard’ga aylandi?</h3>
+            <p data-i18n="aboutCreditsText">PennyGuard — mening birinchi loyiham. Uni kundalik xarajatlarni qayd etish va byudjetni tushunarli boshqarishga yordam beradigan vosita yaratish uchun boshladim. Jarayon davomida dasturlash va qulay mahsulot yaratishni o‘rganyapman.</p>
+          </div>
+          <div class="about-credit-pair">
+            <div class="about-creator-identity">
+              <span class="about-creator-monogram" aria-hidden="true">OM</span>
+              <div class="about-credit-person about-creator-person"><span data-i18n="aboutAuthorRole">LOYIHA MUALLIFI</span><strong>Oybek Mirkarimov</strong></div>
+            </div>
+            <span class="about-credit-x" aria-hidden="true">✦</span>
+            <div class="about-credit-person"><span data-i18n="aboutAiRole">AI YORDAMCHISI</span><strong data-i18n="aboutCollaboration">Codex</strong></div>
+          </div>
+          <p class="about-fiction-note" data-i18n="aboutFictionNote">PennyGuard — mustaqil o‘quv loyihasi. G‘oya va muhim qarorlarni muallif belgilaydi, ishlab chiqish jarayonida esa AI yordamchisidan foydalaniladi. Hozircha ma’lumotlar faqat shu brauzerda saqlanadi.</p>
+        </section>
+       </section>
+
+       <section id="page-currencies" class="app-page" data-page-view="currencies" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="currencyEyebrow">KUNLIK MA’LUMOT</span>
+          <h2 data-i18n="currencyPageTitle">Valyuta kurslari</h2>
+          <p data-i18n="currencyPageDescription">Markaziy bankning rasmiy kurslarini ko‘ring.</p>
+        </div>
+        <section class="currency-rates-panel">
+          <div class="currency-rates-heading">
+            <div>
+              <h3 data-i18n="officialRatesLabel">Rasmiy kurslar</h3>
+              <p id="currency-rate-status" class="currency-rate-status" role="status" data-i18n="rateLoading">Kurslar yuklanmoqda…</p>
+            </div>
+            <button id="refresh-currency-rates" class="currency-refresh-button" type="button">
+              <span aria-hidden="true">↻</span> <span data-i18n="refreshRates">Yangilash</span>
+            </button>
+          </div>
+          <div id="currency-rate-cards" class="currency-rate-cards" aria-live="polite"></div>
+          <p class="currency-source-note"><span data-i18n="currencySourceNote">Manba: O‘zbekiston Respublikasi Markaziy banki. Rasmiy kurs bankning sotib olish yoki sotish narxi bilan farq qilishi mumkin.</span></p>
+          <p class="currency-source-note" data-i18n="rateAutoRefresh">Kurslar sahifa ochiq turganda har 24 soatda avtomatik tekshiriladi.</p>
+        </section>
+       </section>
+
+       <section id="page-reports" class="app-page" data-page-view="reports" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="reportsEyebrow">TAHLIL VA NATIJALAR</span>
+          <h2 data-i18n="reportsPageTitle">Hisobotlar</h2>
+          <p data-i18n="reportsPageDescription">Xarajatlaringizni davr va kategoriya bo‘yicha tahlil qiling.</p>
+        </div>
+        <section id="report-panel" class="report-panel">
+        <h2 data-i18n="reportTitle">Hisobot</h2>
+
+        <div class="report-controls">
+          <div class="report-field">
+            <label for="report-mode" data-i18n="reportModeLabel">Hisobot turi:</label>
+            <div class="select-control">
+              <select id="report-mode">
+                <option value="month" data-i18n="monthMode">Oy bo‘yicha</option>
+                <option value="range" data-i18n="rangeMode">Sana oralig‘i bo‘yicha</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="month-filter" class="report-field">
+            <label for="report-month-picker" data-i18n="monthLabel">Oyni tanlang:</label>
+            <div class="date-control"><input id="report-month" type="month"></div>
+          </div>
+
+          <div id="range-filter" class="report-date-range" hidden>
+            <div class="report-field">
+              <label for="report-start-picker" data-i18n="startDateLabel">Boshlanish sanasi:</label>
+              <div class="date-control"><input id="report-start" type="date"></div>
+            </div>
+            <div class="report-field">
+              <label for="report-end-picker" data-i18n="endDateLabel">Tugash sanasi:</label>
+              <div class="date-control"><input id="report-end" type="date"></div>
+            </div>
+          </div>
+
+          <button id="apply-report" type="button" data-i18n="showReport">Hisobotni ko‘rsatish</button>
+        </div>
+
+        <div class="category-filters" id="category-filters" aria-label="Kategoriya bo‘yicha filtrlash" data-i18n-aria="categoryFilterLabel">
+          <button class="category-filter active" type="button" data-category="all" data-i18n="allCategories" aria-pressed="true">Barchasi</button>
+          <button class="category-filter" type="button" data-category="ovqat" data-i18n-category="ovqat" aria-pressed="false">Ovqat</button>
+          <button class="category-filter" type="button" data-category="avtobus" data-i18n-category="avtobus" aria-pressed="false">Avtobus</button>
+          <button class="category-filter" type="button" data-category="taksi" data-i18n-category="taksi" aria-pressed="false">Taksi</button>
+          <button class="category-filter" type="button" data-category="uy" data-i18n-category="uy" aria-pressed="false">Uy-ro‘zg‘or</button>
+          <button class="category-filter" type="button" data-category="talim" data-i18n-category="talim" aria-pressed="false">Ta’lim</button>
+          <button class="category-filter" type="button" data-category="aloqa" data-i18n-category="aloqa" aria-pressed="false">Aloqa</button>
+          <button class="category-filter" type="button" data-category="sogliq" data-i18n-category="sogliq" aria-pressed="false">Sog‘liq</button>
+          <button class="category-filter" type="button" data-category="boshqa" data-i18n-category="boshqa" aria-pressed="false">Boshqa</button>
+        </div>
+
+        <div class="report-results">
+          <section class="report-result-card">
+            <h3 data-i18n="categoryTotalsTitle">Kategoriyalar bo‘yicha</h3>
+            <ul id="report-category-list"></ul>
+          </section>
+          <section class="report-result-card">
+            <h3 data-i18n="chartTitle">Xarajatlar diagrammasi</h3>
+            <div
+              id="category-chart"
+              class="category-chart"
+              aria-label="Tanlangan davr xarajatlari kategoriyalar diagrammasi" data-i18n-aria="chartAria"
+            ></div>
+          </section>
+        </div>
+        </section>
+       </section>
+
+       <section id="page-expenses" class="app-page" data-page-view="expenses" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="expensesEyebrow">KUNDALIK NAZORAT</span>
+          <h2 data-i18n="expensesPageTitle">Xarajatlar</h2>
+          <p data-i18n="expensesPageDescription">Yangi xarajat kiriting va oldingilarini boshqaring.</p>
+        </div>
+        <section class="expense-entry-panel" aria-labelledby="new-expense-heading">
+        <h2 id="new-expense-heading" data-i18n="newExpenseTitle">Yangi xarajat</h2>
+        <section id="quick-expense-panel" class="quick-expense-panel" aria-labelledby="quick-expense-title" hidden>
+          <div class="quick-expense-heading">
+            <h3 id="quick-expense-title" data-i18n="quickExpensesTitle">Oxirgi xarajatlardan tez tanlash</h3>
+            <p data-i18n="quickExpensesDescription">Tanlasangiz, nomi, kategoriyasi va valyutasi to‘ladi. Summani o‘zingiz kiriting.</p>
+          </div>
+          <div id="quick-expense-options" class="quick-expense-options" role="group" aria-labelledby="quick-expense-title"></div>
+          <p id="quick-expense-status" class="quick-expense-status" role="status" aria-live="polite" hidden></p>
+        </section>
+        <section class="recurring-panel" aria-labelledby="recurring-title">
+          <div class="recurring-heading">
+            <h3 id="recurring-title" data-i18n="recurringTitle">Takroriy xarajat eslatmalari</h3>
+            <p data-i18n="recurringDescription">To‘lov kuni kelganda saytga kirganingizda eslatamiz. Xarajat faqat tasdiqlaganingizda qo‘shiladi.</p>
+          </div>
+          <form id="recurring-form" class="recurring-form">
+            <div class="expense-field"><label for="recurring-name" data-i18n="expenseNameLabel">Xarajat nomi:</label><input id="recurring-name" type="text" maxlength="60" data-i18n-placeholder="recurringNamePlaceholder" placeholder="Masalan: Internet to‘lovi" required></div>
+            <div class="expense-field"><label for="recurring-amount" data-i18n="amountLabel">Summa:</label><div class="recurring-amount-control"><input id="recurring-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Masalan: 100 000" data-i18n-placeholder="recurringAmountPlaceholder" required><select id="recurring-currency" aria-label="Valyuta" data-i18n-aria="expenseCurrencyLabel"><option value="UZS">UZS</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="RUB">RUB</option></select></div></div>
+            <div class="expense-field"><label for="recurring-category" data-i18n="categoryLabel">Kategoriya</label><select id="recurring-category" required></select></div>
+            <div class="expense-field"><label for="recurring-frequency" data-i18n="recurringFrequencyLabel">Takrorlanishi</label><select id="recurring-frequency"><option value="weekly" data-i18n="recurringWeekly">Har hafta</option><option value="monthly" data-i18n="recurringMonthly">Har oy</option></select></div>
+            <div class="expense-field"><label for="recurring-next-date" data-i18n="recurringNextDateLabel">Keyingi eslatma sanasi</label><input id="recurring-next-date" type="date" required></div>
+            <button type="submit" data-i18n="recurringAdd">Eslatma qo‘shish</button>
+          </form>
+          <p id="recurring-status" class="recurring-status" role="status" aria-live="polite" hidden></p>
+          <ul id="recurring-list" class="recurring-list" aria-live="polite"></ul>
+        </section>
+        <form id="expense-form" novalidate>
+          <div class="expense-form-grid">
+            <div class="expense-field expense-field-amount">
+              <label for="expense-amount" data-i18n="amountLabel">Summa:</label>
+              <div class="expense-amount-control">
+                <input id="expense-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Masalan: 20 000" data-i18n-placeholder="amountPlaceholder" aria-describedby="expense-amount-error" required>
+                <div class="currency-choice expense-currency-choice" id="expense-currency-control">
+                  <select id="expense-currency" class="currency-choice-native" aria-hidden="true" tabindex="-1">
+                    <option value="UZS">UZS</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="RUB">RUB</option>
+                  </select>
+                  <button id="expense-currency-trigger" class="currency-choice-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Xarajat valyutasi">
+                    <span id="expense-currency-current">UZS</span><span class="currency-choice-arrow" aria-hidden="true">⌄</span>
+                  </button>
+                  <div id="expense-currency-menu" class="currency-choice-menu" role="listbox" aria-label="Xarajat valyutasi" hidden></div>
+                </div>
+              </div>
+              <small id="expense-amount-error" class="field-error" data-i18n="expenseAmountRequired" aria-live="polite" hidden></small>
+            </div>
+            <div class="expense-field">
+              <label for="expense-name" data-i18n="expenseNameLabel">Xarajat nomi:</label>
+              <input id="expense-name" type="text" placeholder="Masalan: Oshxonada tushlik" data-i18n-placeholder="expenseNamePlaceholder" aria-describedby="expense-name-hint expense-name-error" required maxlength="60">
+              <small id="expense-name-hint" class="field-hint" data-i18n="foodCategoryHint">Ovqat bo‘lsa, turi va taomini shu yerda yozing.</small>
+              <small id="expense-name-error" class="field-error" data-i18n="expenseNameRequired" aria-live="polite" hidden></small>
+            </div>
+            <div class="expense-field">
+              <label for="expense-category" data-i18n="categoryLabel">Kategoriya</label>
+              <div class="select-control">
+                <select id="expense-category" aria-describedby="expense-category-error" required>
+                  <option value="" disabled selected data-i18n="chooseCategory">Kategoriyani tanlang</option>
+                  <option value="ovqat" data-i18n-category="ovqat">Ovqat</option>
+                  <option value="avtobus" data-i18n-category="avtobus">Transport — avtobus</option>
+                  <option value="taksi" data-i18n-category="taksi">Transport — taksi</option>
+                  <option value="uy" data-i18n-category="uy">Uy-ro‘zg‘or</option>
+                  <option value="talim" data-i18n-category="talim">Ta’lim</option>
+                  <option value="aloqa" data-i18n-category="aloqa">Aloqa</option>
+                  <option value="sogliq" data-i18n-category="sogliq">Sog‘liq</option>
+                  <option value="boshqa" data-i18n-category="boshqa">Boshqa</option>
+                </select>
+              </div>
+              <small id="expense-category-error" class="field-error" data-i18n="expenseCategoryRequired" aria-live="polite" hidden></small>
+            </div>
+            <div class="expense-field expense-field-date">
+              <label for="expense-date-picker" data-i18n="dateLabel">Sana:</label>
+              <div class="date-control"><input id="expense-date" type="date" aria-describedby="expense-date-error" required></div>
+              <small id="expense-date-error" class="field-error" data-i18n="expenseDateRequired" aria-live="polite" hidden></small>
+            </div>
+          </div>
+          <button type="submit" data-i18n="addExpense">Xarajat qo‘shish</button>
+          <div id="expense-undo-toast" class="expense-undo-toast" role="status" aria-live="polite" hidden>
+            <span data-i18n="expenseSavedUndoMessage">Xarajat saqlandi.</span>
+            <button id="expense-undo-button" type="button" data-i18n="undoExpense">Bekor qilish</button>
+          </div>
+        </form>
+        </section>
+
+        <section class="expense-list-panel" aria-labelledby="expense-list-heading">
+        <div class="expense-list-heading">
+          <h2 id="expense-list-heading" data-i18n="expenseListTitle">Xarajatlar ro‘yxati</h2>
+        </div>
+        <ul id="expense-list"></ul>
+        </section>
+       </section>
+
+       <section id="page-trash" class="app-page" data-page-view="trash" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="trashEyebrow">XAVFSIZ QAYTARISH</span>
+          <h2 data-i18n="trashPageTitle">O‘chirilganlar savati</h2>
+          <p data-i18n="trashPageDescription">O‘chirilgan xarajatlarni 14 kun ichida qaytarishingiz mumkin.</p>
+        </div>
+        <section class="trash-panel" aria-labelledby="trash-panel-title">
+          <div class="trash-panel-heading">
+            <div>
+              <h3 id="trash-panel-title" data-i18n="trashPanelTitle">Yaqinda o‘chirilgan xarajatlar</h3>
+              <p data-i18n="trashRetentionNote">14 kundan keyin savatdagi xarajatlar avtomatik o‘chiriladi.</p>
+            </div>
+            <span id="trash-count" class="trash-count" aria-live="polite">0</span>
+          </div>
+          <ul id="trash-list" class="trash-list" aria-live="polite"></ul>
+        </section>
+       </section>
+
+       <section id="page-notes" class="app-page" data-page-view="notes" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="notesEyebrow">REJALAR VA G‘OYALAR</span>
+          <h2 data-i18n="notesPageTitle">Rejalar va qaydlar</h2>
+          <p data-i18n="notesPageDescription">Reja va eslatmalaringizni xarajatlardan alohida saqlang.</p>
+        </div>
+        <section class="notes-panel" aria-labelledby="notes-form-title">
+          <h3 id="notes-form-title" data-i18n="noteFormTitle">Yangi qayd</h3>
+          <form id="note-form" class="note-form">
+            <div class="expense-field">
+              <label for="note-title" data-i18n="noteTitleLabel">Sarlavha</label>
+              <input id="note-title" type="text" maxlength="70" placeholder="Masalan: Yozgi ta’til rejasi" data-i18n-placeholder="noteTitlePlaceholder" required>
+            </div>
+            <div class="expense-field">
+              <label for="note-body" data-i18n="noteBodyLabel">Batafsil qayd</label>
+              <textarea id="note-body" rows="4" maxlength="600" placeholder="Rejangiz yoki eslatmangizni yozing…" data-i18n-placeholder="noteBodyPlaceholder" required></textarea>
+            </div>
+            <div class="note-form-actions">
+              <button id="note-submit" type="submit" data-i18n="noteSave">Qaydni saqlash</button>
+              <button id="note-cancel-edit" class="secondary-button" type="button" data-i18n="noteCancelEdit" hidden>Bekor qilish</button>
+            </div>
+          </form>
+        </section>
+        <section class="notes-panel notes-list-panel" aria-labelledby="notes-list-title">
+          <div class="notes-list-heading">
+            <h3 id="notes-list-title" data-i18n="notesListTitle">Saqlangan qaydlar</h3>
+            <span id="notes-count" class="notes-count" aria-live="polite">0</span>
+          </div>
+          <ul id="notes-list" class="notes-list" aria-live="polite"></ul>
+        </section>
+       </section>
+
+       <section id="page-debts" class="app-page" data-page-view="debts" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="debtsEyebrow">QARZLARNI NAZORAT QILISH</span>
+          <h2 data-i18n="debtsPageTitle">Qarzlar</h2>
+          <p data-i18n="debtsPageDescription">Berilgan va olingan qarzlarni xarajatlardan alohida kuzating.</p>
+        </div>
+        <section class="debts-panel" aria-labelledby="debt-form-heading">
+          <h3 id="debt-form-heading" data-i18n="debtFormTitle">Qarz qo‘shish</h3>
+          <form id="debt-form" class="debt-form">
+            <div class="debt-form-grid">
+              <div class="expense-field">
+                <label for="debt-direction" data-i18n="debtDirectionLabel">Qarz turi</label>
+                <select id="debt-direction" required>
+                  <option value="lent" data-i18n="debtLent">Qarz berdim</option>
+                  <option value="borrowed" data-i18n="debtBorrowed">Qarz oldim</option>
+                </select>
+              </div>
+              <div class="expense-field">
+                <label for="debt-person" data-i18n="debtPersonLabel">Kim bilan?</label>
+                <input id="debt-person" type="text" maxlength="60" placeholder="Ism yoki izoh" data-i18n-placeholder="debtPersonPlaceholder" required>
+              </div>
+              <div class="expense-field debt-amount-field">
+                <label for="debt-amount" data-i18n="debtAmountLabel">Summa</label>
+                <div class="debt-amount-control">
+                  <input id="debt-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Masalan: 100 000" data-i18n-placeholder="debtAmountPlaceholder" required>
+                  <select id="debt-currency" aria-label="Valyuta" data-i18n-aria="debtCurrencyLabel">
+                    <option value="UZS">UZS</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="RUB">RUB</option>
+                  </select>
+                </div>
+              </div>
+              <div class="expense-field">
+                <label for="debt-date" data-i18n="dateLabel">Sana:</label>
+                <input id="debt-date" type="date" required>
+              </div>
+            </div>
+            <div class="debt-form-actions">
+              <button id="debt-submit" type="submit" data-i18n="debtSave">Qarzni saqlash</button>
+              <button id="debt-cancel-edit" class="secondary-button" type="button" data-i18n="noteCancelEdit" hidden>Bekor qilish</button>
+            </div>
+          </form>
+        </section>
+        <section class="debts-panel debts-list-panel" aria-labelledby="debts-list-heading">
+          <div class="debts-list-heading">
+            <div>
+              <h3 id="debts-list-heading" data-i18n="debtsListTitle">Qarzlar ro‘yxati</h3>
+              <p data-i18n="debtsSeparateNote">Bu yozuvlar xarajat va byudjet hisobiga kiritilmaydi.</p>
+            </div>
+            <span id="debts-count" class="debts-count" aria-live="polite">0</span>
+          </div>
+          <ul id="debts-list" class="debts-list" aria-live="polite"></ul>
+        </section>
+       </section>
+
+       <section id="page-budget" class="app-page" data-page-view="budget" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="budgetEyebrow">REJALASHTIRISH</span>
+          <h2 data-i18n="budgetPageTitle">Byudjet</h2>
+          <p data-i18n="budgetPageDescription">Oylik pulingizni belgilang va kategoriyalar bo‘yicha taqsimlang.</p>
+        </div>
+        <section class="budget-panel" aria-labelledby="budget-settings-title">
+          <div class="budget-panel-heading">
+            <div>
+              <h3 id="budget-settings-title" data-i18n="budgetSetupTitle">Oylik reja</h3>
+              <p data-i18n="budgetSetupDescription">Limit va kategoriyalar bo‘yicha rejangiz shu qurilmada saqlanadi.</p>
+            </div>
+            <div class="budget-month-field">
+              <label for="budget-month-picker" data-i18n="budgetMonthLabel">Oy</label>
+              <div class="date-control"><input id="budget-month" type="month"></div>
+            </div>
+          </div>
+          <form id="budget-form" class="budget-form">
+            <div class="expense-field">
+              <label for="monthly-budget"><span data-i18n="availableMoneyLabel">Shu oy uchun ajratilgan pul</span> (<span id="monthly-currency-code">UZS</span>)</label>
+              <input id="monthly-budget" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Masalan: 3 000 000" data-i18n-placeholder="budgetAmountPlaceholder" required>
+            </div>
+            <button type="submit" data-i18n="saveBudget">Byudjetni saqlash</button>
+          </form>
+          <div class="budget-summary-grid">
+            <article class="budget-stat">
+              <span data-i18n="budgetPlannedLabel">Rejalashtirilgan pul</span>
+              <strong id="budget-total-value">0 so‘m</strong>
+            </article>
+            <article class="budget-stat">
+              <span data-i18n="budgetSpentLabel">Shu oy sarflandi</span>
+              <strong id="budget-spent-value">0 so‘m</strong>
+            </article>
+            <article class="budget-stat budget-stat-highlight">
+              <span data-i18n="budgetRemainingLabel">Qolgan pul</span>
+              <strong id="budget-remaining-value">0 so‘m</strong>
+            </article>
+            <article class="budget-stat">
+              <span data-i18n="budgetUnassignedLabel">Taqsimlanmagan pul</span>
+              <strong id="budget-unassigned-value">0 so‘m</strong>
+            </article>
+          </div>
+          <div class="budget-progress-track" role="progressbar" aria-label="Oylik byudjet sarfi" data-i18n-aria="budgetProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="budget-overall-progress" class="budget-progress-fill"></div>
+          </div>
+          <p id="budget-overall-note" class="budget-note" role="status" aria-live="polite" data-i18n="budgetEnterAmount">Oylik pul miqdorini kiriting, PennyGuard sarf va qoldiqni hisoblaydi.</p>
+        </section>
+
+        <section class="budget-panel budget-category-panel">
+          <div class="budget-panel-heading">
+            <div>
+              <h3 data-i18n="categoryBudgetTitle">Kategoriya limitlari</h3>
+              <p data-i18n="categoryBudgetDescription">Har bir kategoriyaga qancha sarflashni rejalayotganingizni belgilang.</p>
+            </div>
+          </div>
+          <form id="custom-category-form" class="custom-category-form">
+            <div class="expense-field">
+              <label for="custom-category-name" data-i18n="customCategoryLabel">Yangi kategoriya</label>
+              <input id="custom-category-name" type="text" maxlength="30" placeholder="Masalan: Kiyim-kechak" data-i18n-placeholder="customCategoryPlaceholder" required>
+            </div>
+            <button type="submit" data-i18n="addCustomCategory">Kategoriya qo‘shish</button>
+          </form>
+          <div class="custom-category-manager" aria-live="polite">
+            <h4 data-i18n="manageCategoriesTitle">O‘z kategoriyalarim</h4>
+            <div id="custom-category-list" class="custom-category-list"></div>
+          </div>
+          <form id="category-budget-form" class="category-budget-form">
+            <div class="expense-field">
+              <label for="budget-category-select" data-i18n="categoryLabel">Kategoriya</label>
+              <div class="select-control">
+                <select id="budget-category-select"></select>
+              </div>
+            </div>
+            <div class="expense-field">
+              <label for="budget-category-amount"><span data-i18n="categoryLimitLabel">Kategoriya limiti</span> (<span id="category-currency-code">UZS</span>)</label>
+              <input id="budget-category-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Masalan: 500 000" data-i18n-placeholder="categoryLimitPlaceholder" required>
+            </div>
+            <button type="submit" data-i18n="saveCategoryLimit">Limitni saqlash</button>
+          </form>
+          <div id="budget-category-list" class="budget-category-list"></div>
+        </section>
+       </section>
+
+       <section id="page-profile" class="app-page" data-page-view="profile" hidden>
+        <div class="page-heading">
+          <span class="section-kicker" data-i18n="profileEyebrow">SHAXSIY SOZLAMALAR</span>
+          <h2 data-i18n="profilePageTitle">Profil va sozlamalar</h2>
+          <p data-i18n="profilePageDescription">PennyGuard ko‘rinishini va profilingizni o‘zingizga moslang.</p>
+        </div>
+        <section class="profile-panel">
+          <h3 data-i18n="profileDetailsTitle">Profil ma’lumotlari</h3>
+          <div class="profile-photo-row">
+            <div class="profile-avatar profile-avatar-large">
+              <img class="profile-avatar-image" alt="" hidden>
+              <span class="profile-avatar-initials" aria-hidden="true">PG</span>
+            </div>
+            <div class="profile-photo-actions">
+              <strong data-i18n="profilePhotoTitle">Profil rasmi</strong>
+              <p data-i18n="profilePhotoHint">Rasm faqat shu brauzerda saqlanadi.</p>
+              <div class="profile-photo-buttons">
+                <button id="profile-photo-trigger" class="secondary-button" type="button" data-i18n="choosePhoto">Rasm tanlash</button>
+                <button id="remove-profile-photo" class="secondary-button" type="button" data-i18n="removePhoto">Rasmni olib tashlash</button>
+              </div>
+            </div>
+            <input id="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <form id="profile-form" class="profile-form">
+            <div class="expense-field">
+              <label for="profile-name" data-i18n="profileNameLabel">Ismingiz</label>
+              <input id="profile-name" type="text" maxlength="40" placeholder="Masalan: Oybek" data-i18n-placeholder="profileNamePlaceholder">
+            </div>
+            <button type="submit" data-i18n="saveProfile">Profilni saqlash</button>
+          </form>
+          <p id="profile-save-status" class="save-confirmation" role="status" aria-live="polite" hidden></p>
+          <form id="nickname-form" class="profile-form nickname-form">
+            <div class="expense-field">
+              <label for="profile-nickname" data-i18n="nicknameLabel">Taxallus</label>
+              <input id="profile-nickname" type="text" maxlength="32" autocomplete="nickname" placeholder="Masalan: Oybek" data-i18n-placeholder="nicknamePlaceholder">
+            </div>
+            <button type="submit" data-i18n="saveNickname">Taxallusni saqlash</button>
+          </form>
+          <p id="nickname-save-status" class="save-confirmation" role="status" aria-live="polite" hidden></p>
+        </section>
+        <section class="profile-panel profile-settings">
+          <h3 data-i18n="appearanceSettingsTitle">Ko‘rinish va til</h3>
+          <div class="profile-setting-row">
+            <span data-i18n="themeSettingLabel">Rang rejimi</span>
+            <button class="theme-toggle" type="button" aria-label="Tungi rejimga o‘tish" aria-pressed="false">
+              <span aria-hidden="true">☾</span> <span class="theme-toggle-label">Tungi rejim</span>
+            </button>
+          </div>
+          <div class="profile-setting-row palette-setting-row">
+            <span data-i18n="colorPaletteLabel">Rang uyg‘unligi</span>
+            <div class="palette-picker" role="group" aria-label="Rang uyg‘unligi" data-i18n-aria="colorPaletteLabel">
+              <button class="palette-option" type="button" data-palette-choice="emerald" aria-label="Zumrad rang" data-i18n-aria="paletteEmerald" aria-pressed="true"><span></span><b data-i18n="paletteEmerald">Zumrad</b></button>
+              <button class="palette-option" type="button" data-palette-choice="ocean" aria-label="Dengiz rang" data-i18n-aria="paletteOcean" aria-pressed="false"><span></span><b data-i18n="paletteOcean">Dengiz</b></button>
+              <button class="palette-option" type="button" data-palette-choice="violet" aria-label="Binafsha rang" data-i18n-aria="paletteViolet" aria-pressed="false"><span></span><b data-i18n="paletteViolet">Binafsha</b></button>
+              <button class="palette-option" type="button" data-palette-choice="amber" aria-label="Qahrabo rang" data-i18n-aria="paletteAmber" aria-pressed="false"><span></span><b data-i18n="paletteAmber">Qahrabo</b></button>
+              <button class="palette-option" type="button" data-palette-choice="rose" aria-label="Atirgul rang" data-i18n-aria="paletteRose" aria-pressed="false"><span></span><b data-i18n="paletteRose">Atirgul</b></button>
+            </div>
+          </div>
+          <div class="profile-setting-row">
+            <span data-i18n="languageLabel">Til</span>
+            <div class="language-switcher" role="group" aria-label="Til" data-i18n-aria="languageLabel">
+              <button type="button" class="language-option active" data-language="uz" aria-pressed="true">UZ</button>
+              <button type="button" class="language-option" data-language="ru" aria-pressed="false">RU</button>
+              <button type="button" class="language-option" data-language="en" aria-pressed="false">EN</button>
+            </div>
+          </div>
+          <div class="profile-setting-row welcome-setting-row">
+            <div><strong data-i18n="welcomeSettingLabel">Taxallus bilan kutib olish</strong><p data-i18n="welcomeSettingHint">Bosh sahifada har kuni qisqa, iliq xabar ko‘rsatiladi.</p></div>
+            <label class="setting-switch"><input id="welcome-enabled" type="checkbox" checked><span data-i18n="welcomeEnabledLabel">Yoqilgan</span></label>
+          </div>
+          <div class="profile-setting-row">
+            <div><strong data-i18n="introReplayLabel">Sayt tanishtiruvi</strong><p data-i18n="introReplayHint">Asosiy imkoniyatlar bo‘yicha qisqa yo‘riqnoma.</p></div>
+            <button id="intro-replay" class="secondary-button" type="button" data-i18n="introReplayButton">Tanishtiruvni ko‘rish</button>
+          </div>
+          <div class="profile-setting-row currency-preference-row">
+            <span data-i18n="primaryCurrencyLabel">Asosiy valyuta</span>
+            <div class="currency-choice" id="primary-currency-control">
+              <select id="primary-currency" class="currency-choice-native" aria-hidden="true" tabindex="-1">
+              <option value="UZS">UZS — so‘m</option><option value="USD">USD — dollar</option><option value="EUR">EUR — yevro</option><option value="RUB">RUB — rubl</option>
+              </select>
+              <button id="primary-currency-trigger" class="currency-choice-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Asosiy valyuta">
+                <span id="primary-currency-current">UZS — so‘m</span><span class="currency-choice-arrow" aria-hidden="true">⌄</span>
+              </button>
+              <div id="primary-currency-menu" class="currency-choice-menu" role="listbox" aria-label="Asosiy valyuta" hidden></div>
+            </div>
+          </div>
+        </section>
+        <section class="profile-panel data-tools-panel">
+          <h3 data-i18n="dataToolsTitle">Ma’lumotlar fayli</h3>
+          <p data-i18n="dataToolsDescription">JSON fayl barcha PennyGuard ma’lumotlaringizning zaxira nusxasini oladi. CSV esa xarajatlarni jadvalda ochish uchun qulay.</p>
+          <div class="data-tools-actions">
+            <button id="export-json" type="button" data-i18n="exportJsonButton">JSON zaxira nusxasini yuklab olish</button>
+            <button id="export-csv" class="secondary-button" type="button" data-i18n="exportCsvButton">Xarajatlarni CSV qilib yuklab olish</button>
+            <label class="file-import-label" for="import-json-file" data-i18n="importJsonButton">JSON zaxirasini yuklash</label>
+            <input id="import-json-file" type="file" accept="application/json,.json" hidden>
+            <label class="file-import-label" for="import-csv-file" data-i18n="importCsvButton">Xarajatlarni CSV faylidan kiritish</label>
+            <input id="import-csv-file" type="file" accept="text/csv,.csv" hidden>
+          </div>
+          <p class="data-tools-note" data-i18n="dataToolsWarning">Import mavjud ma’lumotlarni zaxira faylidagi ma’lumotlar bilan almashtiradi. Faylni xavfsiz joyda saqlang.</p>
+          <p id="data-tools-status" class="profile-status" role="status" hidden></p>
+        </section>
+
+       </section>
+       <template id="feedback-card-template">
+        <section class="feedback-card" data-feedback-card>
+          <div class="feedback-signal" aria-hidden="true"><span></span></div>
+          <div class="feedback-copy">
+            <div class="feedback-meta-row">
+              <span class="feedback-eyebrow" data-i18n="feedbackEyebrow">PENNYGUARD · FEEDBACK SIGNAL</span>
+              <span class="feedback-page-index"></span>
+            </div>
+            <h2 class="feedback-title" data-i18n="feedbackTitle">Fikringizni eshitmoqchimiz</h2>
+            <p class="feedback-page-prompt"></p>
+          </div>
+          <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLScns9ACHorUv013PVQBlI4CnhcFmNXVK-Na11RUqkaYlXmY9A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="feedbackButton">Fikr bildirish</span><span aria-hidden="true">↗</span>
+          </a>
+        </section>
+       </template>
+       <footer class="site-footer">
+        <a class="footer-brand" href="#page-dashboard" data-page-link="dashboard" data-i18n-aria="brandHomeLabel">
+          <span class="footer-brand-mark" aria-hidden="true">PG</span>
+          <span>PennyGuard</span>
+        </a>
+        <p class="footer-description" data-i18n="footerDescription">PennyGuard — kundalik xarajatlarni rejalashga yordam beradigan shaxsiy loyiha.</p>
+        <div class="footer-details">
+          <a href="#page-about" data-page-link="about" data-i18n="footerAboutAuthor">Loyiha va muallif haqida</a>
+          <span class="footer-privacy"><span aria-hidden="true">●</span> <span data-i18n="footerPrivacy">Ma’lumotlar faqat shu brauzerda saqlanadi.</span></span>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLScns9ACHorUv013PVQBlI4CnhcFmNXVK-Na11RUqkaYlXmY9A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" data-i18n="feedbackButton">Fikr bildirish</a>
+        </div>
+        <details class="footer-faq">
+          <summary data-i18n="footerFaqTitle">FAQ · Ko‘p so‘raladigan savollar</summary>
+          <div class="footer-faq-list">
+            <details><summary data-i18n="faqStorageQuestion">Ma’lumotlar qayerda saqlanadi?</summary><p data-i18n="faqStorageAnswer">Xarajatlar shu qurilmadagi brauzerda saqlanadi. Hozircha serverga yuborilmaydi.</p></details>
+            <details><summary data-i18n="faqSafetyQuestion">Haqiqiy pul ma’lumotlarini kiritsam bo‘ladimi?</summary><p data-i18n="faqSafetyAnswer">Yo‘q. Bu sinov nusxasi, shuning uchun faqat o‘ylab topilgan summalardan foydalaning.</p></details>
+            <details><summary data-i18n="faqRatesQuestion">Valyuta kurslari bank kurslari bilan bir xilmi?</summary><p data-i18n="faqRatesAnswer">Yo‘q. Saytda Markaziy bankning rasmiy kurslari ko‘rsatiladi; bankning sotib olish va sotish kurslari farq qilishi mumkin.</p></details>
+          </div>
+        </details>
+        <small data-i18n="footerBetaNotice">Sinov nusxasi. Haqiqiy moliyaviy ma’lumot kiritmang.</small>
+        <small class="footer-copyright" data-i18n="footerCopyright">© 2026 PennyGuard · Mustaqil o‘quv loyihasi</small>
+       </footer>
+       <section id="intro-dialog" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-description" hidden>
+        <div class="intro-card">
+          <div class="intro-brand"><span class="brand-mark" aria-hidden="true">PG</span><span>PennyGuard</span></div>
+          <span class="welcome-eyebrow" data-i18n="introEyebrow">BOSHLASH UCHUN QISQA YO‘RIQNOMA</span>
+          <h2 id="intro-title" data-i18n="introTitle">PennyGuard bilan tanishing</h2>
+          <p id="intro-description" data-i18n="introDescription">Xarajatlarni qayd eting, oylik reja tuzing va pulingiz qayerga sarflanayotganini ko‘ring.</p>
+          <ol class="intro-steps">
+            <li><span>01</span><div><strong data-i18n="introStepOneTitle">Xarajatni yozing</strong><p data-i18n="introStepOneText">Summa, kategoriya va sanani kiriting.</p></div></li>
+            <li><span>02</span><div><strong data-i18n="introStepTwoTitle">Byudjet belgilang</strong><p data-i18n="introStepTwoText">Oylik pulni rejalashtirib, sarfni kuzating.</p></div></li>
+            <li><span>03</span><div><strong data-i18n="introStepThreeTitle">Ma’lumotni o‘zingiz boshqaring</strong><p data-i18n="introStepThreeText">Ma’lumotlar brauzeringizda saqlanadi. JSON faylga zaxiralashingiz mumkin.</p></div></li>
+          </ol>
+          <div class="intro-actions"><button id="intro-skip" class="secondary-button" type="button" data-i18n="introSkip">Hozircha o‘tkazib yuborish</button><button id="intro-start" type="button" data-i18n="introStart">Boshlash</button></div>
+          <p class="intro-disclaimer" data-i18n="introDisclaimer">Sinov nusxasi: haqiqiy moliyaviy ma’lumot kiritmang.</p>
+        </div>
+       </section>
+    </main>
+  </div>
+</body>
+</html>
+
+
